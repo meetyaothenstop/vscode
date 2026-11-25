@@ -208,6 +208,7 @@ void SysTick_Handler(void)
 /******************************************************************************/
 
 /* USER CODE BEGIN 1 */
+#ifndef SCOPE_FIXED_NO_MOS
 void HRTIM1_TIMB_IRQHandler(void)
 {
   Power_TimerIRQ();
@@ -217,5 +218,6 @@ void HRTIM1_FLT_IRQHandler(void)
 {
   Power_FaultIRQ();
 }
+#endif
 
 /* USER CODE END 1 */

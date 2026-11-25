@@ -85,6 +85,8 @@ __pycache__/
 /.superpowers/oled-frame/
 /.superpowers/adcdiag/
 /tests/multirate_baseline.log
+/MDK-ARM/scope_fixed_no_mos/
+/MDK-ARM/RTE/_scope_fixed_no_mos/
 /.superpowers/boost-t7-opt/
 /.superpowers/forward-input-adc2/
 /.superpowers/reverse-boost-align/

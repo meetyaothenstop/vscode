@@ -27,6 +27,9 @@
 #include "adc_acquire.h"
 #include "power_control.h"
 #include "power_ui.h"
+#ifdef SCOPE_FIXED_NO_MOS
+#include "scope_fixed.h"
+#endif
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -103,6 +106,11 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+#ifdef SCOPE_FIXED_NO_MOS
+  MX_HRTIM1_Init();
+  ScopeFixed_Run(&hhrtim1);
+  return 0;
+#endif
   MX_ADC1_Init();
   MX_HRTIM1_Init();
   MX_I2C1_Init();

@@ -65,6 +65,7 @@ try {
         if($LASTEXITCODE -ne 0){throw 'Independent mirrored forward reference compile failed'}
     }
     $cases = @(
+        @{Name='scope_fixed_test'; Sources=@('tests/scope_fixed_test.c'); Flags=@('-Itests/power_hal')}
         @{Name='reverse_forward_contract_test'; Sources=@('tests/reverse_forward_contract_test.c','Core/Src/reverse.c','Core/Src/forward.c','Core/Src/pwm_plan.c'); Flags=$multirateFlags}
         @{Name='reverse_forward_equivalence_multi_test'; Sources=@('tests/reverse_forward_equivalence_test.c','Core/Src/reverse.c','Core/Src/forward.c',$mirrorMulti); Flags=$multirateFlags}
         @{Name='reverse_forward_equivalence_single_test'; Sources=@('tests/reverse_forward_equivalence_test.c','Core/Src/reverse.c','Core/Src/forward.c',$mirrorSingle); Flags=$mainFlags}
