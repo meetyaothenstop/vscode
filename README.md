@@ -6,6 +6,24 @@ HEX为`MDK-ARM/bidreaction/bidreaction.hex`。保留正向Buck/Boost及反向Buc
 
 ## 当前版本
 
+2026-11-25 在同一工程中新增拆管测波目标 `scope_fixed_no_mos`。交付文件为
+[`scope_fixed_no_mos.hex`](MDK-ARM/scope_fixed_no_mos/scope_fixed_no_mos.hex)。
+仅在 Q11、Q12、Q1、Q2 全部拆除、两个主功率端口断开外部电源时使用，单独给 MCU 和驱动供电。
+复位后松开按键，KEY3（PB6）开始连续发波，KEY4（PC13）停止，双键同时按时停止优先。
+该目标直接读按键，无需 OLED 菜单。装回 MOS 前恢复正式目标 `bidreaction` 的固件。
+
+| 驱动输入（对板地测） | MCU 引脚 | 预计高电平宽度 |
+|---|---|---|
+| 左 U10.5 / HI（Q11） | PA10 | 1.67 µs |
+| 左 U10.6 / LI（Q12） | PA11 | 4.60 µs |
+| 右 U5.5 / HI（Q1） | PA8 | 3.33 µs |
+| 右 U5.6 / LI（Q2） | PA9 | 2.93 µs |
+
+四路设计周期 6.67 µs，同桥每次换向有 200 ns 双低死区。驱动 LO 测 8 脚相对 7 脚，
+HO 用差分探头测 3 脚相对 4 脚。拆管后 HS 可能浮空，高侧波形异常时核对 2 脚相对 4 脚的自举供电。
+本目标为固定开环，无 ADC 电流、电压或硬件 OCP 保护。启停主机用例通过，测试目标 Keil 重建 0 错误、0 警告，
+HEX 全部 8520 字节与 AXF 一致。正式目标前后独立重建 HEX 相同。实板波形待测。
+
 2026-11-10：**MAIN反向Buck/Boost完整共用正向控制**，版本`FCTRL1`，
 标签`main-reverse-forward-control-20261110`。正反向独立状态，反向只映射端口、电流符号和模式。
 电压PI0.3/8、Boost前馈0.2倍、90%Vin预充、初始化/滤波/软启动/抗饱和与正向一致；
