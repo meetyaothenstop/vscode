@@ -6,6 +6,16 @@ HEX为`MDK-ARM/bidreaction/bidreaction.hex`。保留正向Buck/Boost及反向Buc
 
 ## 当前版本
 
+### 2026-12-01 正式目标四模式欠压 6 V
+
+正式目标 `bidreaction` 的四种模式共用 **6～42 V** 实测输入保护窗口。启动请求、自举、装载和运行都使用同一门限。
+正向输入由 ADC2 采左端，反向输入由 ADC1 采右端。OLED 首页为 `MAIN ADC FCTRL1 UV6`。
+版本标签为 `main-uv6-all-20261201`，控制算法为 FCTRL1，保护为 MAIN ADC 软件保护。
+90 组主机回归通过，主工程与受限台架工程 Keil 重建均为 0 错误、0 警告。
+实际驱动和辅助电源的低压工作能力、硬件过流接线均待实板验证。固件指纹见[版本与备份对照](docs/版本与备份对照.md)。
+
+### 2026-11-25 拆管测波目标
+
 2026-11-25 在同一工程中新增拆管测波目标 `scope_fixed_no_mos`。交付文件为
 [`scope_fixed_no_mos.hex`](MDK-ARM/scope_fixed_no_mos/scope_fixed_no_mos.hex)。
 仅在 Q11、Q12、Q1、Q2 全部拆除、两个主功率端口断开外部电源时使用，单独给 MCU 和驱动供电。
@@ -24,7 +34,9 @@ HO 用差分探头测 3 脚相对 4 脚。拆管后 HS 可能浮空，高侧波�
 本目标为固定开环，无 ADC 电流、电压或硬件 OCP 保护。启停主机用例通过，测试目标 Keil 重建 0 错误、0 警告，
 HEX 全部 8520 字节与 AXF 一致。正式目标前后独立重建 HEX 相同。实板波形待测。
 
-2026-11-10：**MAIN反向Buck/Boost完整共用正向控制**，版本`FCTRL1`，
+### 2026-11-10 FCTRL1 算法交付记录
+
+**MAIN反向Buck/Boost完整共用正向控制**，版本`FCTRL1`，
 标签`main-reverse-forward-control-20261110`。正反向独立状态，反向只映射端口、电流符号和模式。
 电压PI0.3/8、Boost前馈0.2倍、90%Vin预充、初始化/滤波/软启动/抗饱和与正向一致；
 取消MAIN反向独有HOLD/重新软启动，独立OVP和其他电气/ADC/方向/时序保护保持。
