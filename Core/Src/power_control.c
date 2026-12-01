@@ -39,7 +39,9 @@ volatile PowerStatus power_status;
 static volatile unsigned start_pending;
 static unsigned active_mode, bootstrap_cycles, arming_cycles;
 static unsigned bootstrap_resume, transition_ready;
+#if !POWER_MAIN_APPLICATION || POWER_MAIN_LEGACY_FAULTS
 static unsigned reverse_polarity_cycles;
+#endif
 static float active_target;
 static uint32_t cycle_budget;
 static uint32_t previous_entry;
@@ -638,7 +640,9 @@ int Power_RequestStart(unsigned mode, float target_volts)
         forward_U.mode = (float)mode;
     }
     bootstrap_resume = transition_ready = 0U;
+#if !POWER_MAIN_APPLICATION || POWER_MAIN_LEGACY_FAULTS
     reverse_polarity_cycles = 0U;
+#endif
     power_status.isr_cycles_max = 0U;
 #if POWER_MULTIRATE_CONTROL
     control_cancel();
@@ -770,7 +774,10 @@ void Power_TimerIRQ(void)
 #endif
         if (start_pending || (power_status.state != POWER_STOPPED &&
                               power_status.state != POWER_FAULT)) {
-#if POWER_ADC_FAULT_DETAILS
+#if POWER_MAIN_APPLICATION && !POWER_MAIN_LEGACY_FAULTS
+            /* Cancel the run before an invalid sample reaches the controller. */
+            Power_Stop();
+#elif POWER_ADC_FAULT_DETAILS
             adc_trip(flags,input_flags,
                      ((flags&ADC_ISR_JEOS)?0U:POWER_ADC_REASON_JEOS_MISSING) |
                      ((flags&ADC_ISR_JQOVF)?POWER_ADC_REASON_JQOVF:0U),
@@ -795,7 +802,9 @@ void Power_TimerIRQ(void)
     if (use_late_input && !late_valid &&
         (start_pending || (power_status.state != POWER_STOPPED && power_status.state != POWER_FAULT))) {
         sample_valid = 0U;
-#if POWER_ADC_FAULT_DETAILS
+#if !POWER_MAIN_LEGACY_FAULTS
+        Power_Stop();
+#elif POWER_ADC_FAULT_DETAILS
         adc_trip(flags,input_flags,POWER_ADC_REASON_LATE_INVALID,begin,spacing,entry_counter);
 #else
         trip(POWER_FAULT_ADC);
@@ -858,6 +867,7 @@ void Power_TimerIRQ(void)
         trip(POWER_FAULT_OUTPUT);
     if (fabsf(power_status.il) >= POWER_CURRENT_TRIP_AMPS || power_status.raw_il >= 4090U ||
         power_status.raw_il <= 5U) trip(POWER_FAULT_CURRENT);
+#if !POWER_MAIN_APPLICATION || POWER_MAIN_LEGACY_FAULTS
     /* Synchronous reverse Boost can briefly return ripple current to its
      * source when resuming from zero current. Qualify direction over 16
      * samples (107 us); absolute overcurrent above remains immediate. */
@@ -865,6 +875,7 @@ void Power_TimerIRQ(void)
         reverse_polarity_cycles = power_status.il > 1.0f ? reverse_polarity_cycles + 1U : 0U;
         if (reverse_polarity_cycles >= 16U) trip(POWER_FAULT_REVERSE);
     } else if (power_status.il < -1.0f) trip(POWER_FAULT_REVERSE);
+#endif
     /* Request acceptance precedes several fresh samples. Revalidate cold
      * output/current before ANY initial enable and throughout cold arming.
      * HOLD resume deliberately has charged output and is excluded. */

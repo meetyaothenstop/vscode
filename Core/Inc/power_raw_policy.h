@@ -30,7 +30,9 @@ static inline void RawPolicy_Build(RawPolicy *p,unsigned mode,float target,
         Raw_Add(&p->current,raw,fabsf(i)<POWER_CURRENT_TRIP_AMPS&&raw>5U&&raw<4090U);
         Raw_Add(&p->start_current,raw,fabsf(i)<start_i);
         Raw_Add(&p->start_output,raw,v<=start_v);
+#if POWER_MAIN_LEGACY_FAULTS
         Raw_Add(&p->direction,raw,reverse?i<=1.0f:i>=-1.0f);
+#endif
         Raw_Add(&p->hold_output,raw,v>=target*1.005f);
         Raw_Add(&p->resume_output,raw,v<target*0.99f);
         Raw_Add(&p->resume_current,raw,fabsf(i)<0.25f);

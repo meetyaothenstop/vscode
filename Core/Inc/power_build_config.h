@@ -5,6 +5,10 @@
 #ifndef POWER_MAIN_APPLICATION
 #define POWER_MAIN_APPLICATION 0U
 #endif
+/* Opt in only when reproducing the previous MAIN fault 1/16 behavior. */
+#ifndef POWER_MAIN_LEGACY_FAULTS
+#define POWER_MAIN_LEGACY_FAULTS 0U
+#endif
 #ifndef POWER_MULTIRATE_CONTROL
 #define POWER_MULTIRATE_CONTROL POWER_MAIN_APPLICATION
 #endif
@@ -18,10 +22,10 @@
 #error Event diagnostics requires the MAIN raw fast IRQ.
 #endif
 #ifndef POWER_ADC_FAULT_DETAILS
-#define POWER_ADC_FAULT_DETAILS POWER_EVENT_DIAGNOSTICS
+#define POWER_ADC_FAULT_DETAILS (POWER_EVENT_DIAGNOSTICS && POWER_MAIN_LEGACY_FAULTS)
 #endif
-#if POWER_ADC_FAULT_DETAILS && !POWER_EVENT_DIAGNOSTICS
-#error ADC fault details requires MAIN event diagnostics.
+#if POWER_ADC_FAULT_DETAILS && (!POWER_EVENT_DIAGNOSTICS || !POWER_MAIN_LEGACY_FAULTS)
+#error ADC fault details requires legacy MAIN faults and MAIN event diagnostics.
 #endif
 #ifndef POWER_MAIN_ADC_SOFTWARE_ONLY
 #define POWER_MAIN_ADC_SOFTWARE_ONLY 0U

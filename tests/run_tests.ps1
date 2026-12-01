@@ -11,8 +11,10 @@ try {
     $bench24Flags = $fastCoreFlags + @('-DPOWER_BENCH_24V_BUCK_TEST=1')
     # Historical reference tests keep the original150kHz execution contract.
     # Actual MAIN multirate is exercised separately below with real controllers/backend.
-    $mainFlags = @('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=1','-DPOWER_MULTIRATE_CONTROL=0')
-    $multirateFlags = @('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=1','-DPOWER_MULTIRATE_CONTROL=1')
+    $productionMainFlags = @('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=1')
+    # Historical fault fixtures keep checking the rollback policy.
+    $mainFlags = $productionMainFlags + @('-DPOWER_MULTIRATE_CONTROL=0','-DPOWER_MAIN_LEGACY_FAULTS=1')
+    $multirateFlags = $productionMainFlags + @('-DPOWER_MULTIRATE_CONTROL=1','-DPOWER_MAIN_LEGACY_FAULTS=1')
     $mainDiagFlags = $mainFlags + @('-DPOWER_UNIFIED_DIAGNOSTICS=1')
     # Independent pre-optimization source is pinned by the published backup tag.
     $boostBaseline = 'pre-boost-t7-opt-20261107'
@@ -65,6 +67,8 @@ try {
         if($LASTEXITCODE -ne 0){throw 'Independent mirrored forward reference compile failed'}
     }
     $cases = @(
+        @{Name='main_adc_direction_policy_raw_test'; Sources=@('tests/main_adc_direction_policy_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=($productionMainFlags + @('-Itests/power_hal','-Wno-unused-function'))}
+        @{Name='main_adc_direction_policy_float_test'; Sources=@('tests/main_adc_direction_policy_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=($productionMainFlags + @('-DPOWER_MULTIRATE_CONTROL=0','-Itests/power_hal','-Wno-unused-function'))}
         @{Name='scope_fixed_test'; Sources=@('tests/scope_fixed_test.c'); Flags=@('-Itests/power_hal')}
         @{Name='reverse_forward_contract_test'; Sources=@('tests/reverse_forward_contract_test.c','Core/Src/reverse.c','Core/Src/forward.c','Core/Src/pwm_plan.c'); Flags=$multirateFlags}
         @{Name='reverse_forward_equivalence_multi_test'; Sources=@('tests/reverse_forward_equivalence_test.c','Core/Src/reverse.c','Core/Src/forward.c',$mirrorMulti); Flags=$multirateFlags}
@@ -114,7 +118,7 @@ try {
         @{Name='main_forward_test'; Sources=@('tests/main_forward_test.c','Core/Src/forward.c',$referenceObject); Flags=$mainFlags}
         @{Name='main_power_control_test'; Sources=@('tests/power_control_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=($mainFlags + @('-Itests/power_hal','-Wno-unused-function'))}
         @{Name='main_phase_budget_test'; Sources=@('tests/power_control_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=($mainFlags + @('-Itests/power_hal','-Wno-unused-function','-DPOWER_TEST_TIMING=1'))}
-        @{Name='main_power_guard_test'; Sources=@('tests/power_control_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=@('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=0','-DPOWER_MULTIRATE_CONTROL=0','-Itests/power_hal','-Wno-unused-function')}
+        @{Name='main_power_guard_test'; Sources=@('tests/power_control_test.c','Core/Src/power_control.c','Core/Src/forward.c','Core/Src/reverse.c','Core/Src/pwm_plan.c','Core/Src/adc_measure.c'); Flags=@('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=0','-DPOWER_MULTIRATE_CONTROL=0','-DPOWER_MAIN_LEGACY_FAULTS=1','-Itests/power_hal','-Wno-unused-function')}
         @{Name='main_menu_test'; Sources=@('tests/main_menu_test.c','Core/Src/power_menu.c'); Flags=$mainFlags}
         @{Name='main_ui_test'; Sources=@('tests/main_ui_test.c','Core/Src/power_ui.c','Core/Src/power_menu.c'); Flags=$mainFlags}
         @{Name='main_menu_guard_test'; Sources=@('tests/main_menu_test.c','Core/Src/power_menu.c'); Flags=@('-DPOWER_MAIN_APPLICATION=1','-DPOWER_MAIN_ADC_SOFTWARE_ONLY=0')}

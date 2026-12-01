@@ -9,10 +9,12 @@ static __attribute__((noinline)) void raw_checks(unsigned starting,unsigned reve
     if(!Raw_Contains(raw_policy.input,input))trip(POWER_FAULT_INPUT);
     if(!Raw_Contains(raw_policy.output,output))trip(POWER_FAULT_OUTPUT);
     if(!Raw_Contains(raw_policy.current,current))trip(POWER_FAULT_CURRENT);
+#if POWER_MAIN_LEGACY_FAULTS
     if(reverse) {
         reverse_polarity_cycles=!Raw_Contains(raw_policy.direction,current)?reverse_polarity_cycles+1U:0U;
         if(reverse_polarity_cycles>=16U)trip(POWER_FAULT_REVERSE);
     } else if(!Raw_Contains(raw_policy.direction,current))trip(POWER_FAULT_REVERSE);
+#endif
     if((starting||(!bootstrap_resume && (power_status.state==POWER_BOOTSTRAP||power_status.state==POWER_ARMING))) &&
        (!Raw_Contains(raw_policy.start_current,current)||!Raw_Contains(raw_policy.start_output,output)))
         trip_detail(POWER_FAULT_START,!Raw_Contains(raw_policy.start_current,current)?8U:9U);
