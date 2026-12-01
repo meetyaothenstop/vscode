@@ -73,7 +73,7 @@ static void test_identity_and_full_width_headers(void)
     press(&menu, MENU_KEY_BACK);
     Menu_Render(&menu, &data, &frame);
 #if POWER_MULTIRATE_CONTROL
-    assert(strstr(frame.rows[0], POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC FCTRL1 R7" : "MAIN HW FCTRL1 R7"));
+    assert(strstr(frame.rows[0], POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC FCTRL1 UV6" : "MAIN HW FCTRL1 UV6"));
 #elif POWER_UNIFIED_DIAGNOSTICS
     assert(strstr(frame.rows[0], POWER_MAIN_ADC_SOFTWARE_ONLY ?
                   "MAIN ADC DIAG 6A" : "MAIN HW DIAG 6A"));

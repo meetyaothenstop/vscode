@@ -16,12 +16,12 @@ static void main_input_boundaries(void)
     const unsigned phases[]={0U,1U,30U,31U,32U,33U};
     for(unsigned mode=1;mode<=4;mode++) {
         const unsigned reverse=mode>=3U;
-        const float target=(mode==2U || mode==4U)?18.0f:6.0f;
+        const float target=(mode==2U || mode==4U)?18.0f:5.0f;
         const float gain=reverse?ADC_RIGHT_VOLTS_PER_COUNT:ADC_LEFT_VOLTS_PER_COUNT;
-        const float minimum=mode==4U?7.0f:9.0f;
+        const float minimum=6.0f;
         const unsigned below=(unsigned)floorf(minimum/gain);
         CHECK(below*gain<minimum && (below+1U)*gain>=minimum);
-        /*Mode4 uses7V; other MAIN modes retain9V, in every phase.*/
+        /* All four modes use 6 V in every phase. */
         stopped_samples(reverse?0:9.9f,reverse?9.9f:0,0);CHECK(request(mode,target));
         for(unsigned p=0;p<6;p++) {
             for(unsigned low=0;low<2;low++) {
@@ -87,7 +87,7 @@ int main(void)
     }
     /* Accept the new input window, but never turn Boost into Buck at startup. */
     const struct { float input, target; unsigned detail; } inputs[] = {
-        {8.9f, 18.0f, 4U}, {9.1f, 18.0f, 0U}, {9.9f, 18.0f, 0U},
+        {5.9f, 18.0f, 4U}, {6.1f, 18.0f, 0U}, {9.9f, 18.0f, 0U},
         {10.1f, 18.0f, 0U}, {35.0f, 36.0f, 0U},
         {41.0f, 36.0f, 7U}, {42.1f, 36.0f, 4U},
         {12.0f, 11.9f, 7U}, {12.0f, 6.0f, 7U}, {12.0f, 0.0f, 3U}
@@ -116,7 +116,7 @@ int main(void)
     run_forward_boost(18.0f);
     period(9.9f, 0.0f, 0.0f);
     CHECK(power_status.fault == 0U);
-    period(8.9f, 0.0f, 0.0f);
+    period(5.9f, 0.0f, 0.0f);
     CHECK((power_status.fault & POWER_FAULT_INPUT) != 0U);
     const struct { float target, trip; } ovp[] = {
         {18.0f, 27.0f}, {26.0f, 39.0f}, {27.0f, 40.0f}, {36.0f, 40.0f}
@@ -130,7 +130,7 @@ int main(void)
         CHECK(power_status.fault == POWER_FAULT_OUTPUT && power_status.fault_raw_vl == below + 1U);
     }
     /* Reverse Boost shares the same policy on the opposite physical buses. */
-    stopped_samples(0.0f, 6.1f, 0.0f);
+    stopped_samples(0.0f, 5.9f, 0.0f);
     CHECK(!request(4U, 18.0f) && power_status.fault_detail == 4U);
     stopped_samples(0.0f, 41.0f, 0.0f);
     CHECK(!request(4U, 36.0f) && power_status.fault_detail == 7U);
@@ -143,6 +143,6 @@ int main(void)
     CHECK(power_status.fault == 0U);
     period(27.1f, 12.0f, 0.0f);
     CHECK(power_status.fault == POWER_FAULT_OUTPUT);
-    puts("MAIN cold3V/OVP1.5x/40V; reverse Boost input7..42V, other modes9..42V: PASS");
+    puts("MAIN cold3V/OVP1.5x/40V; all four modes input 6..42V: PASS");
     return 0;
 }

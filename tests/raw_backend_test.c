@@ -73,7 +73,7 @@ int main(int argc,char **argv)
     stopped_samples(12,0,0);
     /* Request validation must use the latest raw sample, even without a
      * foreground telemetry refresh or a completed worker calculation. */
-    period(9.0f,0,0);CHECK(!request(1,6));expect_fault(POWER_FAULT_START);
+    period(5.9f,0,0);CHECK(!request(1,5));expect_fault(POWER_FAULT_START); CHECK(power_status.fault_detail==4U);
     stopped_samples(0,12,0); CHECK(request(3,6));
     for(unsigned n=0;n<33;n++)period(0,12,0);
     step();period(0,12,0);step();

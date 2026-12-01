@@ -1181,7 +1181,7 @@ static void main_four_modes_and_invalid_requests(void)
 
 static void main_buck_limits_and_reachability(void)
 {
-    const float exact[] = {9.0f, 42.0f, 8.999f, 42.001f};
+    const float exact[] = {6.0f, 42.0f, 5.999f, 42.001f};
     for (unsigned mode = 1U; mode <= 3U; mode += 2U) {
         for (unsigned n = 0U; n < 4U; ++n) {
             stopped_samples(mode == 1U ? 24.0f : 0.0f, mode == 1U ? 0.0f : 24.0f, 0.0f);
@@ -1210,10 +1210,10 @@ static void main_buck_limits_and_reachability(void)
         expect_fault(POWER_FAULT_INPUT);
         CHECK(HRTIM1->sCommonRegs.OENR == 0U);
     }
-    const float outside[] = {8.9f, 42.1f};
+    const float outside[] = {5.9f, 42.1f};
     for (unsigned mode = 1U; mode <= 3U; mode += 2U) {
         for (unsigned n = 0U; n < 2U; ++n) {
-            start_running(mode, 24.0f, 6.0f);
+            start_running(mode, 24.0f, 5.0f);
             period(mode == 1U ? outside[n] : 0.0f, mode == 1U ? 0.0f : outside[n], 0.0f);
             expect_fault(POWER_FAULT_INPUT);
             CHECK(fabsf(power_status.fault_input_volts - outside[n]) < 0.02f);
@@ -1225,9 +1225,9 @@ static void main_buck_limits_and_reachability(void)
     }
     for (unsigned mode = 1U; mode <= 3U; mode += 2U) {
         const float gain = mode == 1U ? ADC_LEFT_VOLTS_PER_COUNT : ADC_RIGHT_VOLTS_PER_COUNT;
-        const unsigned lower_raw = (unsigned)floorf(9.0f / gain);
+        const unsigned lower_raw = (unsigned)floorf(6.0f / gain);
         const unsigned upper_raw = (unsigned)floorf(42.0f / gain);
-        CHECK(lower_raw * gain < 9.0f && (lower_raw + 1U) * gain >= 9.0f);
+        CHECK(lower_raw * gain < 6.0f && (lower_raw + 1U) * gain >= 6.0f);
         CHECK(upper_raw * gain <= 42.0f && (upper_raw + 1U) * gain > 42.0f);
         const unsigned inside[] = {lower_raw + 1U, upper_raw};
         const unsigned outside_raw[] = {lower_raw, upper_raw + 1U};
@@ -1242,7 +1242,7 @@ static void main_buck_limits_and_reachability(void)
             CHECK((mode == 1U ? power_status.fault_raw_vh : power_status.fault_raw_vl) == outside_raw[edge]);
         }
     }
-    puts("Main Buck: nominal12/24/40, sampled9..42,36V, forward.95 reachability and every preparation sag: PASS");
+    puts("Main Buck: nominal12/24/40, sampled6..42,36V, forward.95 reachability and every preparation sag: PASS");
 }
 
 static void main_forward_ovp_bounds(void)
@@ -1404,8 +1404,8 @@ static void main_reverse_buck12(void)
     CHECK(power_status.fault_raw_vh == first.fault_raw_vh);
     CHECK(request(3U, 0.0f) && power_status.fault == POWER_FAULT_OUTPUT);
     start_running(3U, 12.0f, 6.0f);
-    period(0.0f, 8.9f, 0.0f); expect_fault(POWER_FAULT_INPUT);
-    CHECK(fabsf(power_status.fault_input_volts - 8.9f) < 0.02f);
+    period(0.0f, 5.9f, 0.0f); expect_fault(POWER_FAULT_INPUT);
+    CHECK(fabsf(power_status.fault_input_volts - 5.9f) < 0.02f);
     start_running(3U, 12.0f, 6.0f);
     period(0.0f, 42.1f, 0.0f); expect_fault(POWER_FAULT_INPUT);
     const unsigned prep[] = {0U, 1U, 30U, 31U, 32U};
@@ -1430,7 +1430,7 @@ static void main_reverse_buck12(void)
     CHECK(Power_IsStartPending());
     for (unsigned n = 0U; n < 33U; ++n) period(0.0f, 12.0f, 0.0f);
     CHECK(power_status.state == POWER_RUNNING && reverse_U.mode == 3.0f);
-    puts("MAIN reverse12->6: right input9..42V, left OVP9V, startup1A/3V all stages, negative current7.5A, first fault and zero OFF: PASS");
+    puts("MAIN reverse12->6: right input6..42V, left OVP9V, startup1A/3V all stages, negative current7.5A, first fault and zero OFF: PASS");
 }
 
 /* MAIN follows forward continuous regulation; electrical OVP is separate. */

@@ -220,9 +220,9 @@ static void test_running_frame_cadence_busy_stop_and_fault_restart(void)
     setup();
     service(0U);
 #if POWER_MAIN_ADC_SOFTWARE_ONLY
-    assert(strstr(drawn.rows[0], POWER_MULTIRATE_CONTROL ? "MAIN ADC FCTRL1 R7" : "MAIN ADC RBUCK RES1"));
+    assert(strstr(drawn.rows[0], POWER_MULTIRATE_CONTROL ? "MAIN ADC FCTRL1 UV6" : "MAIN ADC RBUCK RES1"));
 #else
-    assert(strstr(drawn.rows[0], POWER_MULTIRATE_CONTROL ? "MAIN HW FCTRL1 R7" : "MAIN HW GUARD 6A"));
+    assert(strstr(drawn.rows[0], POWER_MULTIRATE_CONTROL ? "MAIN HW FCTRL1 UV6" : "MAIN HW GUARD 6A"));
 #endif
     key(3); key(2); edit(-100); edit(6); key(2); key(3); /* Explicit Buck output. */
     pending = 0U;

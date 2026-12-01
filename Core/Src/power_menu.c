@@ -153,7 +153,7 @@ void Menu_Render(const PowerMenu *menu, const MenuTelemetry *data, MenuFrame *fr
     if (menu->page == MENU_HOME) {
         put(frame, 0, 0, POWER_MAIN_APPLICATION ?
             (POWER_MULTIRATE_CONTROL ?
-                (POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC FCTRL1 R7" : "MAIN HW FCTRL1 R7") : POWER_UNIFIED_DIAGNOSTICS ?
+                (POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC FCTRL1 UV6" : "MAIN HW FCTRL1 UV6") : POWER_UNIFIED_DIAGNOSTICS ?
                 (POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC DIAG 6A" : "MAIN HW DIAG 6A") :
                 (POWER_MAIN_ADC_SOFTWARE_ONLY ? "MAIN ADC RBUCK RES1" : "MAIN HW GUARD 6A")) :
             POWER_BENCH_24V_BUCK_TEST ?
